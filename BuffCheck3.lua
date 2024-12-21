@@ -1028,7 +1028,7 @@ function BuffCheck3:CreateConsumeFrameButton(consume)
 
     -- more info on the item
     local texture = GetItemIcon(consume)
-    if texture == nil then
+    if texture == nil or texture == 134400 then
         _, _, texture = BuffCheck3:FindTextureInfo(consume)
     end
 
