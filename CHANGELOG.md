@@ -1,0 +1,26 @@
+# Changelog
+
+## 2.0.0
+
+Rewrite for WoW Forever (interface 16001), also loading on Classic Era (11509).
+
+- Consumes are stored by item ID instead of name; 1.x consume lists are reset once.
+- Buffs are matched by spell ID, with localized and English name fallbacks. Weapon checks use
+  item class IDs instead of per-language weapon-type names.
+- All game API access goes through `Compat.lua` (C_Item / C_Container / C_UnitAuras with
+  fallbacks to older globals).
+- Combat safe: secure buttons are only changed out of combat. Aura data that is restricted
+  (Forever's "secret values") is never read. Timers keep counting down in combat from the last
+  known expiration time.
+- Keybinds now match bar position: "Consume slot 1" is always the first icon.
+- Keybinds work with both "cast on key down" settings.
+- Weapon buffs apply directly: right-click for main hand, Shift + right-click for off hand
+  (replaces the hover popup).
+- New options: ignore main hand for weapon buffs (defaults on for Horde warriors and rogues),
+  `/bc reset`, `/bc debug`.
+- Options panel is in the game's settings UI.
+- Consume list scrolls, can be reordered (Shift-click), closes with Escape, and shows uncached
+  items once their data loads.
+- Updates on aura/bag/equipment events, with a 1s refresh as a fallback (was a 0.5s poll).
+- Fixed: cached buff name lookup, undefined variables in bag scan and error message, option
+  checkboxes, accidental globals.

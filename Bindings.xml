@@ -1,12 +1,12 @@
 <Bindings>
-	<Binding name="CLICK BuffCheck3FrameButton0:RightButton" header="BUFFCHECK3" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton1:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton2:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton3:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton4:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton5:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton6:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton7:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton8:RightButton" category="BuffCheck3" />
-	<Binding name="CLICK BuffCheck3FrameButton9:RightButton" category="BuffCheck3" />
+	<Binding name="CLICK BuffCheck3Slot1:RightButton" header="BUFFCHECK3" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot2:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot3:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot4:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot5:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot6:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot7:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot8:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot9:RightButton" category="ADDONS" />
+	<Binding name="CLICK BuffCheck3Slot10:RightButton" category="ADDONS" />
 </Bindings>

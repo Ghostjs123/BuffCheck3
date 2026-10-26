@@ -1,0 +1,7 @@
+package-as: BuffCheck3
+
+ignore:
+  - tests
+  - .github
+  - .luacheckrc
+  - CHANGELOG.md

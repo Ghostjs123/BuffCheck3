@@ -1,12 +1,16 @@
-## Interface: 100200
+## Interface: 16001, 11509
 ## Title: BuffCheck3
-## Version: 1.0
+## Version: 2.0.0
 ## Notes: Consume Manager
 ## Author: Kaymon
+## SavedVariablesPerCharacter: BuffCheck3CharDB, BuffCheck3_SavedConsumes, BuffCheck3_Config
 ## SavedVariables: BuffCheck3_Textures
-## SavedVariablesPerCharacter: BuffCheck3_SavedConsumes, BuffCheck3_Config
 
 libs\load_libs.xml
 
-BuffCheck3.lua
-BuffCheck3.xml
+Compat.lua
+Data.lua
+Core.lua
+Bar.lua
+ConsumeList.lua
+Options.lua

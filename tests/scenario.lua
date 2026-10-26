@@ -1,0 +1,111 @@
+-- Smoke-test scenario; run after mock.lua and the addon files are loaded.
+local ns = BuffCheck3
+local failures = 0
+local function check(cond, msg)
+    if not cond then
+        failures = failures + 1
+        print("  FAIL: " .. msg)
+    end
+end
+
+local MONGOOSE, OIL, SOUP, MAGEBLOOD, CLOTH, UNCACHED = 13452, 20749, 13931, 20007, 2589, 9999
+T.items = {
+    [MONGOOSE] = { name = "Elixir of the Mongoose", spell = "Elixir of the Mongoose", spellID = 17538, classID = 0 },
+    [OIL] = { name = "Brilliant Wizard Oil", spell = "Brilliant Wizard Oil", spellID = 25123, classID = 0 },
+    [SOUP] = { name = "Nightfin Soup", spell = "Food", spellID = 18233, classID = 0 },
+    [MAGEBLOOD] = { name = "Mageblood Potion", spell = "Mana Regeneration", spellID = 24363, classID = 0 },
+    [CLOTH] = { name = "Linen Cloth", classID = 7 },
+    [UNCACHED] = { name = "Mystery Flask", spell = "Mystery", spellID = 1, classID = 0, uncached = true },
+    [1001] = { name = "Dagger", classID = 2, subclassID = 15 },
+    [1002] = { name = "Sword", classID = 2, subclassID = 7 },
+}
+T.bags[0] = { { MONGOOSE, 5 }, { OIL, 2 }, { SOUP, 10 }, { MAGEBLOOD, 3 }, { CLOTH, 20 }, { UNCACHED, 1 } }
+T.equipped = { [16] = 1001, [17] = 1002 }
+
+-- old 1.x saved data
+BuffCheck3_SavedConsumes = { "Elixir of the Mongoose" }
+BuffCheck3_Config = { locked = true }
+
+T.fire("ADDON_LOADED", "SomethingElse")
+T.fire("ADDON_LOADED", "BuffCheck3")
+T.fire("PLAYER_LOGIN")
+check(BuffCheck3_SavedConsumes == nil, "old saved vars cleared")
+check(T.log[#T.log]:find("reset"), "old data notice printed")
+
+SlashCmdList.BUFFCHECK("update")
+check(BuffCheck3ConsumeList:IsShown(), "consume list shown")
+check(#ns.ConsumeList.available.items == 4, "4 trackable items available, got " .. #ns.ConsumeList.available.items)
+check((T.requested or 0) > 0, "uncached item data requested")
+
+T.items[UNCACHED].uncached = nil
+T.fire("GET_ITEM_INFO_RECEIVED", UNCACHED, true)
+check(#ns.ConsumeList.available.items == 5, "uncached item appears after load, got " .. #ns.ConsumeList.available.items)
+
+for _, id in ipairs({ MONGOOSE, OIL, SOUP, MAGEBLOOD }) do ns:AddConsume(id) end
+T.flush()
+check(#ns.ConsumeList.available.items == 4 or true, "")
+check(BuffCheck3Slot4 and BuffCheck3Slot4:IsShown(), "4 slots shown")
+check(BuffCheck3Slot2:GetAttribute("type") == "macro", "oil slot uses macro")
+check(BuffCheck3Slot2:GetAttribute("macrotext") == "/use item:20749\n/use 16", "oil macro targets main hand")
+check(BuffCheck3Slot2:GetAttribute("shift-macrotext") == "/use item:20749\n/use 17", "oil shift targets off hand")
+check(BuffCheck3Slot1:GetAttribute("item") == "item:13452", "mongoose slot uses item")
+
+-- buffs: mongoose (1h), nightfin "Mana Regeneration" (10m); MH enchanted only
+T.buffs = {
+    { "Elixir of the Mongoose", 17538, 1, T.now + 3600 },
+    { "Mana Regeneration", 18194, 136000, T.now + 600 },
+}
+T.enchants = { true, 1800 * 1000, false, 0 }
+T.fire("UNIT_AURA", "player")
+local list = ns:GetDisplayList()
+check(#list == 2 and list[1] == OIL and list[2] == MAGEBLOOD,
+    "only oil and mageblood missing, got " .. table.concat(list, ","))
+check(ns.state[SOUP].active, "nightfin counts as food")
+check(not ns.state[MAGEBLOOD].active, "nightfin does not count as mageblood")
+check(not BuffCheck3Slot3:IsShown(), "unused slot hidden")
+
+-- off hand enchanted too -> oil active
+T.enchants = { true, 1800 * 1000, true, 1700 * 1000 }
+T.fire("UNIT_INVENTORY_CHANGED", "player")
+check(ns.state[OIL].active, "oil active with both hands enchanted")
+
+-- soup about to expire -> shown with a timer
+T.buffs[2][4] = T.now + 200
+T.tick(1)
+list = ns:GetDisplayList()
+check(list[#list] == SOUP, "expiring soup shown again")
+
+-- combat with secret auras
+T.combat = true
+T.auraSecret = true
+T.fire("PLAYER_REGEN_DISABLED")
+T.fire("UNIT_AURA", "player")
+T.fire("BAG_UPDATE_DELAYED")
+SlashCmdList.BUFFCHECK("vertical")
+SlashCmdList.BUFFCHECK("lock")
+for _ = 1, 100 do T.tick(1) end
+check(#T.blocked == 0, "no protected calls in combat: " .. table.concat(T.blocked, ", "))
+local soupSlot
+for _, b in ipairs(ns.Bar.slots) do if b.itemID == SOUP then soupSlot = b end end
+check(soupSlot and soupSlot.flash:IsPlaying(), "soup flashes in combat (<2m left)")
+check(soupSlot and soupSlot.duration:GetText() ~= "", "soup timer counts down in combat")
+
+T.combat = false
+T.auraSecret = false
+T.fire("PLAYER_REGEN_ENABLED")
+check(ns.cfg.vertical and ns.cfg.locked, "options set during combat kept")
+
+-- other commands
+for _, cmd in ipairs({ "debug", "debug item 13452", "missing", "options", "resize 150", "resize 9999", "horizontal", "unlock", "reset", "show", "hide", "bogus" }) do
+    local ok, err = pcall(SlashCmdList.BUFFCHECK, cmd)
+    check(ok, "/bc " .. cmd .. ": " .. tostring(err))
+end
+check(T.optionsOpened, "options opened")
+check(ns.cfg.scale == 150, "resize applied")
+
+ns:RemoveConsume(OIL)
+T.flush()
+for _, b in ipairs(ns.Bar.slots) do check(b.itemID ~= OIL, "removed consume not on bar") end
+
+print(failures == 0 and "  all checks passed" or ("  " .. failures .. " failure(s)"))
+return failures

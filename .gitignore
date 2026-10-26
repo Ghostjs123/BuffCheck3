@@ -1,0 +1,17 @@
+# BigWigs packager output
+.release/
+*.zip
+
+# Python (tests/run.py)
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

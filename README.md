@@ -1,55 +1,36 @@
 # **BuffCheck3**
-Wow 1.13 addon to monitor consumes
+WoW Forever / Classic Era addon to monitor consumes
 
 ![alt text](https://i.imgur.com/hejONHO.png)
 
 **Usage:**<br/>
-Add each consume using the update command below The interface will only display an icon of 
-the consume when the consume is not active. Right clicking the icon uses the consume.<br/>
+Add each consume with `/bc update`. The bar only shows a consume while its buff is missing,
+or when it has less than 5 minutes left (it flashes under 2 minutes). Right-click an icon to use it.
+
+Weapon buffs (oils, stones, poisons, Spellstone/Firestone) apply straight to your weapon:
+right-click applies to your main hand, Shift + right-click to your off hand.
+
+**Keybinds:** Key Bindings > AddOns > BuffCheck3. "Consume slot 1" always uses the first icon on the bar.
 
 **Notes:**
-* The frame cannot update when in combat
+* The bar can't add, remove or rearrange icons in combat (a game restriction). It updates as soon as combat ends.
+  Timers keep counting down in combat.
+* 2.0 stores consumes by item ID, so lists from 1.x are reset once. Re-add them with `/bc update`.
 
-**Commands:**<br/><br/>
-/bc **update**
+**Commands:**<br/>
 
-  - displays a menu to add/remove consumes from the frame
-
-/bc **options**
-
-   - opens the options frame
-
-/bc **show**
-  
-  - shows the frame
-  
-/bc **hide**
-
-   - hides the frame
-   
-/bc **lock**
-
-   - locks the frame
-   
-/bc **unlock**
-
-   - unlocks the frame
-
-/bc **horizontal**
-
-   - makes the frame horizontal
-
-/bc **vertical**
-
-   - makes the frame vertical
-   
-/bc **resize** **number**
-
-   - scales the frame, default is 100
-
-/bc **missing**
-
-   - prints any added consume that is missing from your bags
+| Command | |
+|---|---|
+| `/bc update` | add/remove consumes (Shift-click an added one to move it up) |
+| `/bc options` | open the options panel |
+| `/bc show`, `/bc hide` | show/hide the bar |
+| `/bc lock`, `/bc unlock` | lock/unlock the bar (drag it while unlocked) |
+| `/bc horizontal`, `/bc vertical` | bar direction |
+| `/bc resize <25-400>` | scale the bar, default is 100 |
+| `/bc reset` | move the bar back to the center |
+| `/bc missing` | print added consumes that aren't in your bags |
+| `/bc debug` | print API/buff diagnostics (include this in bug reports) |
+| `/bc debug item <link>` | print the IDs BuffCheck3 sees for an item |
 
 This addon was made by Kaymon-Netherwind \<Scuba Cops>. If you find
 any bugs or issues with the addon contact him in game or on discord Kaymon#3528.
