@@ -152,5 +152,15 @@ ns:RemoveConsume(OIL)
 T.flush()
 for _, b in ipairs(ns.Bar.slots) do check(b.itemID ~= OIL, "removed consume not on bar") end
 
+-- skipMainHand: off by default, old "on" reset once, later choice kept
+check(ns.cfg.skipMainHand == false, "main hand checked by default")
+BuffCheck3CharDB = { version = 1, consumes = { MONGOOSE }, config = { skipMainHand = true } }
+T.fire("ADDON_LOADED", "BuffCheck3")
+check(ns.cfg.skipMainHand == false, "old skipMainHand reset by migration")
+check(ns.db.consumes[1] == MONGOOSE, "migration keeps consumes")
+ns.cfg.skipMainHand = true
+T.fire("ADDON_LOADED", "BuffCheck3")
+check(ns.cfg.skipMainHand == true, "skipMainHand chosen after migration is kept")
+
 print(failures == 0 and "  all checks passed" or ("  " .. failures .. " failure(s)"))
 return failures

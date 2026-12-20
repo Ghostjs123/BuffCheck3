@@ -14,7 +14,7 @@ local CHECKBOXES = {
     { key = "showKeybinds", label = "Show keybinds on buttons" },
     { key = "alwaysShow", label = "Always show in raids" },
     { key = "glow", label = "Glow missing consumes in raids" },
-    { key = "skipMainHand", label = "Ignore main hand for weapon buffs (Windfury)" },
+    { key = "skipMainHand", label = "Ignore main hand for weapon buffs" },
 }
 
 local CHECKBOX_TEMPLATES = { "UICheckButtonTemplate", "InterfaceOptionsCheckButtonTemplate" }

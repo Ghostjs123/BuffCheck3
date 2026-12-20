@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1
+
+- The main hand is checked for a weapon buff for every class again: on Forever a sharpening stone
+  or oil works alongside Windfury. "Ignore main hand for weapon buffs" (`/bc options`) is now off
+  by default and is turned off once for characters that had it on; turn it back on if you want.
+
 ## 4.0.0
 
 Rewrite for WoW Forever (interface 16001), also loading on Classic Era (11509).

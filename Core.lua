@@ -18,7 +18,14 @@ local DEFAULTS = {
     glow = false,
     alwaysShow = false,
     showKeybinds = false,
-    -- skipMainHand defaults per class/faction at login
+    skipMainHand = false,
+}
+
+-- one-time config changes, applied in order; db.configRev counts those done
+local CONFIG_MIGRATIONS = {
+    -- 4.0.1: Forever lets a main-hand stone/oil work alongside Windfury, so
+    -- the old Horde warrior/rogue default of ignoring the main hand is undone
+    function(cfg) cfg.skipMainHand = false end,
 }
 
 BINDING_HEADER_BUFFCHECK3 = "BuffCheck3"
@@ -45,6 +52,10 @@ local function InitDB()
         db = { version = 1, consumes = {}, config = {} }
         BuffCheck3CharDB = db
     end
+    for i = (db.configRev or 0) + 1, #CONFIG_MIGRATIONS do
+        CONFIG_MIGRATIONS[i](db.config)
+    end
+    db.configRev = #CONFIG_MIGRATIONS
     for k, v in pairs(DEFAULTS) do
         if db.config[k] == nil then
             db.config[k] = v
@@ -52,14 +63,6 @@ local function InitDB()
     end
     ns.db = db
     ns.cfg = db.config
-end
-
-local function InitClassDefaults()
-    if ns.cfg.skipMainHand == nil then
-        -- Horde warriors/rogues get their main hand from Windfury Totem
-        local class = Compat.GetPlayerClassToken()
-        ns.cfg.skipMainHand = Compat.GetPlayerFaction() == "Horde" and (class == "WARRIOR" or class == "ROGUE")
-    end
 end
 
 --=================================================================
@@ -457,7 +460,6 @@ function handlers.ADDON_LOADED(name)
 end
 
 function handlers.PLAYER_LOGIN()
-    InitClassDefaults()
     ns.Bar:Create()
     ns.Options:Create()
     ns.ready = true
