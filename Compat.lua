@@ -182,7 +182,11 @@ function Compat.GetPlayerBuffs()
     for i = 1, 255 do
         local name, icon, expires, spellID
         if GetAuraDataByIndex then
-            local aura = GetAuraDataByIndex("player", i, "HELPFUL")
+            -- when auras are restricted the client may raise an error
+            -- ("Auras cannot be accessed when secret") instead of
+            -- returning secret values
+            local ok, aura = pcall(GetAuraDataByIndex, "player", i, "HELPFUL")
+            if not ok then return nil end
             if not aura then break end
             name, icon, expires, spellID = aura.name, aura.icon, aura.expirationTime, aura.spellId
         elseif UnitBuff then

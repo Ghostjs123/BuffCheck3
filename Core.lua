@@ -117,6 +117,8 @@ function ns:GetItemData(itemID)
     local kind
     if Data.WeaponItems[itemID] then
         kind = "weapon"
+    elseif Data.FoodItems[itemID] or (name and Data.FoodItemNamesEnglish[name]) then
+        kind = "food"
     elseif not spellName then
         kind = "none"
     elseif eatingNames[spellName] then
@@ -238,6 +240,52 @@ local function FindBuff(byID, byName, itemID, data)
     end
 end
 
+-- true if buff a lasts longer than buff b (0 = no duration = forever)
+local function Outlasts(a, b)
+    if a.expires == 0 then return b.expires ~= 0 end
+    return b.expires ~= 0 and a.expires > b.expires
+end
+
+-- stack groups by member itemID and by English item name, built once
+local groupsByItem, groupsByName
+local function BuildGroupIndex()
+    if groupsByItem then return end
+    groupsByItem, groupsByName = {}, {}
+    for _, g in ipairs(Data.StackGroups) do
+        for _, id in ipairs(g.items or {}) do groupsByItem[id] = g end
+        for _, n in ipairs(g.names or {}) do groupsByName[n] = g end
+    end
+end
+
+local function GroupOf(itemID, data)
+    return groupsByItem[itemID] or (data and data.name and groupsByName[data.name])
+end
+
+-- the longest-lasting buff from any member of a stack group, or nil
+local function GroupBuff(g, byID, byName, tracked)
+    local best
+    local function consider(b)
+        if b and (not best or Outlasts(b, best)) then best = b end
+    end
+    for _, key in ipairs(g.buffs or {}) do
+        consider(byID[key] or byName[key])
+    end
+    for _, itemID in ipairs(g.items or {}) do
+        local data = ns:GetItemData(itemID)
+        if data and data.kind == "buff" then
+            consider(FindBuff(byID, byName, itemID, data))
+        end
+    end
+    -- name-only members are found through the consume list
+    for _, itemID in ipairs(tracked) do
+        local data = ns:GetItemData(itemID)
+        if data and data.kind == "buff" and GroupOf(itemID, data) == g then
+            consider(FindBuff(byID, byName, itemID, data))
+        end
+    end
+    return best
+end
+
 -- Reads auras and weapon enchants into ns.state. Returns false (and leaves
 -- the previous state alone) when aura data is restricted.
 function ns:UpdateStates()
@@ -245,6 +293,7 @@ function ns:UpdateStates()
     if not buffs then return false end
     local enchants = Compat.GetWeaponEnchants()
     BuildNameSets()
+    BuildGroupIndex()
 
     local byID, byName = {}, {}
     for _, b in ipairs(buffs) do
@@ -256,6 +305,7 @@ function ns:UpdateStates()
         end
     end
 
+    local groupBuffs = {} -- [group] = covering buff, or false
     for _, itemID in ipairs(ns.db.consumes) do
         local st = ns.state[itemID]
         if not st then
@@ -263,7 +313,7 @@ function ns:UpdateStates()
             ns.state[itemID] = st
         end
         local data = ns:GetItemData(itemID)
-        local active, expires = false, nil
+        local active, expires, coveredBy = false, nil, nil
         if data and data.kind == "weapon" then
             if enchants then
                 active, expires = WeaponState(enchants)
@@ -276,13 +326,20 @@ function ns:UpdateStates()
                 b = FindFoodBuff(buffs)
             else
                 b = FindBuff(byID, byName, itemID, data)
+                -- a buff that doesn't stack with this one also covers it
+                local g = not b and GroupOf(itemID, data)
+                if g then
+                    groupBuffs[g] = groupBuffs[g] or GroupBuff(g, byID, byName, ns.db.consumes) or false
+                    b = groupBuffs[g] or nil
+                    coveredBy = b and b.name
+                end
             end
             if b then
                 active = true
                 expires = b.expires > 0 and b.expires or nil
             end
         end
-        st.active, st.expires = active, expires
+        st.active, st.expires, st.coveredBy = active, expires, coveredBy
     end
     return true
 end
@@ -459,6 +516,18 @@ local function ParseItemID(text)
 end
 
 local function PrintDebug(rest)
+    if rest and rest:lower() == "buffs" then
+        local buffs = Compat.GetPlayerBuffs()
+        if not buffs then
+            ns:Print("auras are restricted right now")
+            return
+        end
+        for _, b in ipairs(buffs) do
+            ns:Print(("  %s (spell %s, icon %s)%s"):format(tostring(b.name), tostring(b.spellID), tostring(b.icon),
+                b.expires > 0 and (", %ds left"):format(b.expires - GetTime()) or ""))
+        end
+        return
+    end
     local itemID = rest and ParseItemID(rest)
     if itemID then
         local data = ns:GetItemData(itemID)
@@ -491,12 +560,13 @@ local function PrintDebug(rest)
     for _, id in ipairs(ns.db.consumes) do
         local st = ns.state[id] or {}
         local data = ns:GetItemData(id)
-        ns:Print(("  %s [%s] active %s, %s"):format(ns:GetItemName(id), data and data.kind or "?",
-            tostring(st.active), st.expires and ("%ds left"):format(st.expires - GetTime()) or "no timer"))
+        ns:Print(("  %s [%s] active %s, %s%s"):format(ns:GetItemName(id), data and data.kind or "?",
+            tostring(st.active), st.expires and ("%ds left"):format(st.expires - GetTime()) or "no timer",
+            st.coveredBy and (", covered by " .. st.coveredBy) or ""))
     end
 end
 
-local COMMANDS = "update, options, show, hide, lock, unlock, vertical, horizontal, resize <n>, reset, missing, debug [item]"
+local COMMANDS = "update, options, show, hide, lock, unlock, vertical, horizontal, resize <n>, reset, missing, debug [item | buffs]"
 
 SLASH_BUFFCHECK1 = "/bc"
 SLASH_BUFFCHECK2 = "/buffcheck"

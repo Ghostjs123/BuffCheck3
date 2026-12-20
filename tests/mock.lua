@@ -191,7 +191,10 @@ if MODE == "forever" then
     C_Item.GetItemSpell = itemSpell
     C_Item.GetItemCooldown = function() return 0, 0, 1 end
     C_Spell = { GetSpellName = function(id) return ({ [433] = "Food", [19705] = "Well Fed" })[id] end }
-    C_UnitAuras.GetAuraDataByIndex = function(_, i) return auraAt(i) end
+    C_UnitAuras.GetAuraDataByIndex = function(_, i)
+        if T.auraThrows then error("Auras cannot be accessed when secret while tainted") end
+        return auraAt(i)
+    end
     Settings = {
         RegisterCanvasLayoutCategory = function() return { GetID = function() return 1 end } end,
         RegisterAddOnCategory = noop,

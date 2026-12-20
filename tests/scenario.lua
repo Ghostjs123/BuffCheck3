@@ -95,8 +95,53 @@ T.auraSecret = false
 T.fire("PLAYER_REGEN_ENABLED")
 check(ns.cfg.vertical and ns.cfg.locked, "options set during combat kept")
 
+-- aura API raising errors out of combat (restricted, not secret values)
+T.auraThrows = true
+local before = ns.state[SOUP] and ns.state[SOUP].active
+local ok, err = pcall(T.tick, 1)
+check(ok, "tick survives aura API error: " .. tostring(err))
+check((ns.state[SOUP] and ns.state[SOUP].active) == before, "state kept while auras restricted")
+ok, err = pcall(SlashCmdList.BUFFCHECK, "hide")
+check(ok, "/bc hide while auras restricted: " .. tostring(err))
+T.flush()
+SlashCmdList.BUFFCHECK("show")
+T.auraThrows = false
+
+-- stacking: Juju Power is covered by Elixir of Greater Strength (not on the bar)
+local JUJU, GIANTS, STEW, FIREWATER = 12451, 9206, 250068, 12820
+T.items[JUJU] = { name = "Juju Power", spell = "Juju Power", spellID = 16323, classID = 0 }
+T.items[GIANTS] = { name = "Elixir of Greater Strength", spell = "Greater Strength", spellID = 11405, classID = 0 }
+T.items[STEW] = { name = "Savory Turtle Stew", spell = "Savory Turtle Stew", spellID = 1250999, classID = 0 }
+T.items[FIREWATER] = { name = "Winterfall Firewater", spell = "Winterfall Firewater", spellID = 17038, classID = 0 }
+ns:AddConsume(JUJU)
+ns:AddConsume(STEW)
+ns:AddConsume(FIREWATER)
+T.flush()
+check(not ns.state[JUJU].active, "juju missing with no strength buff")
+check(ns:GetItemData(STEW).kind == "food", "savory turtle stew is food")
+check(ns.state[STEW].active, "stew covered by nightfin's food buff")
+local keepBuffs = T.buffs
+T.buffs = { { "Greater Strength", 11405, 1, T.now + 3000 } }
+T.fire("UNIT_AURA", "player")
+T.flush()
+check(ns.state[JUJU].active, "juju covered by elixir of greater strength")
+check(ns.state[JUJU].coveredBy == "Greater Strength", "juju coveredBy set")
+check(ns.state[JUJU].expires == T.now + 3000, "juju uses covering buff's expiry")
+check(not ns.state[FIREWATER].active, "other groups unaffected")
+check(not ns.state[SOUP].active and not ns.state[STEW].active, "no food buff, both foods missing")
+-- eating either food covers the other
+T.buffs = { { "Well Fed", 1249520, 999, T.now + 900 } }
+T.fire("UNIT_AURA", "player")
+T.flush()
+check(ns.state[SOUP].active and ns.state[STEW].active, "well fed covers every food")
+check(not ns.state[JUJU].active and ns.state[JUJU].coveredBy == nil, "juju missing again after elixir fades")
+T.buffs = keepBuffs
+for _, id in ipairs({ JUJU, STEW, FIREWATER }) do ns:RemoveConsume(id) end
+T.fire("UNIT_AURA", "player")
+T.flush()
+
 -- other commands
-for _, cmd in ipairs({ "debug", "debug item 13452", "missing", "options", "resize 150", "resize 9999", "horizontal", "unlock", "reset", "show", "hide", "bogus" }) do
+for _, cmd in ipairs({ "debug", "debug item 13452", "debug buffs", "missing", "options", "resize 150", "resize 9999", "horizontal", "unlock", "reset", "show", "hide", "bogus" }) do
     local ok, err = pcall(SlashCmdList.BUFFCHECK, cmd)
     check(ok, "/bc " .. cmd .. ": " .. tostring(err))
 end

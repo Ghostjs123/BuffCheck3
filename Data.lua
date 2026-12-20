@@ -103,6 +103,73 @@ Data.FoodBuffNamesEnglish = set({
 })
 Data.FoodBuffIcon = 136000 -- Interface\Icons\Spell_Misc_Food
 
+-- Items that are always food, whatever their use spell is called
+Data.FoodItems = set({
+    250068, -- Savory Turtle Stew (Forever)
+})
+Data.FoodItemNamesEnglish = set({
+    "Savory Turtle Stew",
+})
+
+-- Consumes whose buffs don't stack: while any buff of a group is up, every
+-- consume in that group counts as active. items are itemIDs; names are
+-- English item names, for renamed or new items whose IDs aren't known; buffs
+-- are spellIDs or buff names, for buffs from items not on the bar. Food
+-- doesn't need a group: every food is covered by any food buff.
+Data.StackGroups = {
+    { -- strength
+        items = { 12451, 9206, 3391 }, -- Juju Power, Elixir of Giants / Greater Strength, Ogre's Strength
+        names = { "Juju Power", "Elixir of Giants", "Elixir of Greater Strength", "Elixir of Ogre's Strength" },
+        buffs = { 11405, "Juju Power", "Greater Strength", "Elixir of the Giants" },
+    },
+    { -- attack power
+        items = { 12460, 12820 }, -- Juju Might, Winterfall Firewater
+        names = { "Juju Might", "Winterfall Firewater" },
+        buffs = { 17038, "Juju Might", "Winterfall Firewater" },
+    },
+    { -- agility
+        items = { 13452, 9187, 8949, 3390, 2457 }, -- Mongoose, Greater / normal / Lesser / Minor Agility
+        names = { "Elixir of the Mongoose", "Elixir of Greater Agility", "Elixir of Agility",
+            "Elixir of Lesser Agility", "Elixir of Minor Agility" },
+        buffs = { 17538, 11334, "Elixir of the Mongoose", "Greater Agility" },
+    },
+    { -- spell power
+        items = { 13454, 9155 }, -- Greater Arcane Elixir, Arcane Elixir
+        names = { "Greater Arcane Elixir", "Arcane Elixir" },
+        buffs = { 17539, 11390, "Greater Arcane Elixir", "Arcane Elixir" },
+    },
+    { -- fire power
+        items = { 21546, 6373 }, -- Elixir of Greater Firepower, Elixir of Firepower
+        names = { "Elixir of Greater Firepower", "Elixir of Firepower" },
+        buffs = { 26276, 7844, "Greater Firepower" } -- not "Fire Power": also a mage talent,
+    },
+    { -- armor
+        items = { 13445, 8951, 3389, 5997 }, -- Superior / Greater / normal / Minor Defense
+        names = { "Elixir of Superior Defense", "Elixir of Greater Defense", "Elixir of Defense",
+            "Elixir of Minor Defense" },
+        buffs = { 11349, "Greater Armor" } -- not "Armor": too many spells share it,
+    },
+    { -- health regeneration
+        items = { 20004, 3826, 3388, 3382 }, -- Major / Mighty / Strong / Weak Troll's Blood
+        names = { "Major Troll's Blood Potion", "Mighty Troll's Blood Potion",
+            "Strong Troll's Blood Potion", "Weak Troll's Blood Potion" },
+        buffs = {},
+    },
+    { -- Zanza and Blasted Lands buffs
+        items = { 20079, 20080, 20081, 8410, 8411, 8412, 8423, 8424 },
+        names = { "Spirit of Zanza", "Sheen of Zanza", "Swiftness of Zanza", "R.O.I.D.S.",
+            "Lung Juice Cocktail", "Ground Scorpok Assay", "Cerebral Cortex Compound", "Gizzard Gum" },
+        buffs = { "Spirit of Zanza", "Sheen of Zanza", "Swiftness of Zanza", "Rage of Ages",
+            "Strike of the Scorpok", "Infallible Mind", "Spirit of the Boar", "Spiritual Domination" },
+    },
+    -- protection potions of the same school
+    { items = { 13457, 6049 }, names = { "Greater Fire Protection Potion", "Fire Protection Potion" }, buffs = {} },
+    { items = { 13456, 6050 }, names = { "Greater Frost Protection Potion", "Frost Protection Potion" }, buffs = {} },
+    { items = { 13458, 6052 }, names = { "Greater Nature Protection Potion", "Nature Protection Potion" }, buffs = {} },
+    { items = { 13459, 6048 }, names = { "Greater Shadow Protection Potion", "Shadow Protection Potion" }, buffs = {} },
+    { items = { 13460, 6051 }, names = { "Greater Holy Protection Potion", "Holy Protection Potion" }, buffs = {} },
+}
+
 -- Items whose buff differs from their use spell, keyed by itemID or by
 -- (English) use-spell name. Values are buff names and/or spellIDs.
 Data.AltBuffs = {
