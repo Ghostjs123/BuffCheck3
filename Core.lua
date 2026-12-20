@@ -34,7 +34,7 @@ end
 -- Saved variables
 
 local function InitDB()
-    -- 1.x saved consumes by item name; 2.0 starts fresh with item IDs
+    -- 3.x and earlier saved consumes by item name; 4.0 starts fresh with item IDs
     if type(BuffCheck3_SavedConsumes) == "table" and next(BuffCheck3_SavedConsumes) then
         ns.hadOldData = true
     end
@@ -465,7 +465,7 @@ function handlers.PLAYER_LOGIN()
     ns:Refresh()
     C_Timer.NewTicker(1, OnTick)
     if ns.hadOldData then
-        ns:Print("Updated to 2.0 - your consume list was reset. Use /bc update to add consumes again.")
+        ns:Print("Updated to 4.0 - your consume list was reset. Use /bc update to add consumes again.")
     end
 end
 

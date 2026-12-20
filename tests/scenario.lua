@@ -22,7 +22,7 @@ T.items = {
 T.bags[0] = { { MONGOOSE, 5 }, { OIL, 2 }, { SOUP, 10 }, { MAGEBLOOD, 3 }, { CLOTH, 20 }, { UNCACHED, 1 } }
 T.equipped = { [16] = 1001, [17] = 1002 }
 
--- old 1.x saved data
+-- old 3.x saved data
 BuffCheck3_SavedConsumes = { "Elixir of the Mongoose" }
 BuffCheck3_Config = { locked = true }
 

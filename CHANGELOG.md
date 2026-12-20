@@ -1,10 +1,10 @@
 # Changelog
 
-## 2.0.0
+## 4.0.0
 
 Rewrite for WoW Forever (interface 16001), also loading on Classic Era (11509).
 
-- Consumes are stored by item ID instead of name; 1.x consume lists are reset once.
+- Consumes are stored by item ID instead of name; consume lists from 3.x and earlier are reset once.
 - Buffs are matched by spell ID, with localized and English name fallbacks. Weapon checks use
   item class IDs instead of per-language weapon-type names.
 - All game API access goes through `Compat.lua` (C_Item / C_Container / C_UnitAuras with

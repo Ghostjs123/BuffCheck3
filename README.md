@@ -18,7 +18,7 @@ hidden (and the other way round), even if only one of them is on the bar. Any fo
 **Notes:**
 * The bar can't add, remove or rearrange icons in combat (a game restriction). It updates as soon as combat ends.
   Timers keep counting down in combat.
-* 2.0 stores consumes by item ID, so lists from 1.x are reset once. Re-add them with `/bc update`.
+* 4.0 stores consumes by item ID, so lists from 3.x and earlier are reset once. Re-add them with `/bc update`.
 
 **Commands:**<br/>
 
