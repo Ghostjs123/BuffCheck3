@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Stacking: consumes whose buffs don't stack (Juju Power / Elixir of Greater Strength, Juju Might /
-  Winterfall Firewater, Mongoose / Greater Agility, Zanza / Blasted Lands, ...) cover each other,
-  including buffs from consumes that aren't on the bar.
-- Savory Turtle Stew is tracked as food.
-- `/bc debug buffs` lists current buffs with spell IDs.
-- Fixed a Lua error every second when Forever restricts aura data outside combat.
-
 ## 2.0.0
 
 Rewrite for WoW Forever (interface 16001), also loading on Classic Era (11509).
@@ -31,5 +22,11 @@ Rewrite for WoW Forever (interface 16001), also loading on Classic Era (11509).
 - Consume list scrolls, can be reordered (Shift-click), closes with Escape, and shows uncached
   items once their data loads.
 - Updates on aura/bag/equipment events, with a 1s refresh as a fallback (was a 0.5s poll).
+- Stacking: consumes whose buffs don't stack (Juju Power / Elixir of Greater Strength, Juju Might /
+  Winterfall Firewater, Mongoose / Greater Agility, Zanza / Blasted Lands, ...) cover each other,
+  including buffs from consumes that aren't on the bar.
+- Savory Turtle Stew is tracked as food.
+- `/bc debug buffs` lists current buffs with spell IDs.
+- Fixed a Lua error every second when Forever restricts aura data outside combat.
 - Fixed: cached buff name lookup, undefined variables in bag scan and error message, option
   checkboxes, accidental globals.
